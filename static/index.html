@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMS Spam Detector</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1f6;--card:#fff;--ink:#172033;--send:#2457d6;--spam:#c0262d;--ham:#147a4b}
+@media (prefers-color-scheme:dark){:root{--bg:#101521;--card:#1b2233;--ink:#e8ecf5;--send:#4d7cf0;--spam:#ff7b80;--ham:#55d39a}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:30rem;margin:0 auto;padding:2rem 1rem}
+textarea{box-sizing:border-box;width:100%;min-height:8rem;padding:1rem;font:inherit;color:inherit;background:var(--card);border:2px solid transparent;border-radius:1.2rem 1.2rem .25rem 1.2rem}
+textarea:focus{border-color:var(--send);outline:none}
+button{margin-top:.75rem;float:right;padding:.6rem 1.4rem;font:inherit;font-weight:600;color:#fff;background:var(--send);border:0;border-radius:2rem;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink)}
+#result{clear:both;margin-top:5rem;padding:1rem;background:var(--card);border-radius:1.2rem 1.2rem 1.2rem .25rem}
+#verdict{font-size:1.4rem;font-weight:700}
+meter{width:100%}
+.spam{color:var(--spam)}.ham{color:var(--ham)}
+</style>
+</head>
+<body>
+<main>
+<h1>Is this text spam?</h1>
+<textarea id="text" maxlength="2000" aria-label="SMS message" placeholder="Paste an SMS here"></textarea>
+<button id="check">Check message</button>
+<div id="result" aria-live="polite">
+<div id="verdict">Waiting for a message</div>
+<meter id="meter" min="0" max="1" value="0" aria-label="Spam probability"></meter>
+<div id="detail"></div>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let timer, latest = 0;
+async function check() {
+  const text = $("text").value.trim();
+  const id = ++latest;
+  if (!text) { show("Waiting for a message", "", 0, ""); return; }
+  try {
+    const res = await fetch("/predict", {method: "POST",
+      headers: {"Content-Type": "application/json"}, body: JSON.stringify({text})});
+    if (!res.ok) throw new Error();
+    const d = await res.json();
+    if (id !== latest) return;
+    show(d.label === "spam" ? "Looks like spam" : "Looks safe", d.label,
+         d.spam_probability, `Spam probability: ${(d.spam_probability * 100).toFixed(1)}%`);
+  } catch {
+    if (id === latest) show("Could not check. Is the server running?", "", 0, "");
+  }
+}
+function show(verdict, cls, value, detail) {
+  $("verdict").textContent = verdict;
+  $("verdict").className = cls;
+  $("meter").value = value;
+  $("detail").textContent = detail;
+}
+$("check").onclick = check;
+$("text").oninput = () => { clearTimeout(timer); timer = setTimeout(check, 400); };
+</script>
+</body>
+</html>

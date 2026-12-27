@@ -1,0 +1,66 @@
+{
+  "info": {
+    "name": "SMS Spam Detector",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8000/health"
+      }
+    },
+    {
+      "name": "Predict spam",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:8000/predict",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\": \"WINNER! You have won a free prize. Call now to claim.\"}"
+        }
+      }
+    },
+    {
+      "name": "Predict ham",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:8000/predict",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\": \"Are we still meeting for class at 10?\"}"
+        }
+      }
+    },
+    {
+      "name": "Empty message (expect 422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:8000/predict",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\": \"\"}"
+        }
+      }
+    }
+  ]
+}
