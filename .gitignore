@@ -1,1 +1,9 @@
-
+.venv/
+__pycache__/
+.postman/
+/data/
+/mlruns/
+/mlartifacts/
+/mlflow.db
+/vectorizer.joblib
+/final_model.json
